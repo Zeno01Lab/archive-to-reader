@@ -27,7 +27,7 @@ class ShortNotesTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.vault = Path(tmp.name) / "vault"
+        self.vault = Path(tmp.name).resolve(strict=True) / "vault"
         self.vault.mkdir()
         self.index = self.vault / "README.md"
         self.index.write_bytes("# 临时知识库\r\n\r\n旧条目\r\n".encode("utf-8-sig"))

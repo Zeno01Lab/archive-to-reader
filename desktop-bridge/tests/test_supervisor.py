@@ -23,7 +23,7 @@ class SupervisorTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.folder = Path(self.tmp.name)
+        self.folder = Path(self.tmp.name).resolve(strict=True)
         self.config_path = self.folder / "config.json"
         self.config = {"host": "127.0.0.1", "port": 8765}
         self.config_path.write_text(json.dumps(self.config), encoding="utf-8")

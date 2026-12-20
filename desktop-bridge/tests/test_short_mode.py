@@ -94,10 +94,11 @@ class ShortTests(unittest.TestCase):
     def setUp(self):
         t = TemporaryDirectory()
         self.addCleanup(t.cleanup)
-        self.vault = Path(t.name) / "知识库"
+        root = Path(t.name).resolve(strict=True)
+        self.vault = root / "知识库"
         self.vault.mkdir()
         (self.vault / "README.md").write_text("# Test\n",encoding="utf8")
-        self.db = Path(t.name) / "inbox.sqlite3"
+        self.db = root / "inbox.sqlite3"
         self.store = server.Store(self.db,vault=self.vault)
         self.queued = []
         def fallback(command, **kw):

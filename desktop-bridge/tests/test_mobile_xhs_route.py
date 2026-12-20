@@ -24,7 +24,7 @@ CAPTION = "园艺读书会 " + POST + "\n复制后打开小红书"
 
 class BrowserRouteTests(unittest.TestCase):
     def setUp(self):
-        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve(strict=True)
         self.db = root / "test.sqlite3"
         self.vault = root / "知识库"
         self.vault.mkdir()

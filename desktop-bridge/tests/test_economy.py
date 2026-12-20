@@ -33,7 +33,7 @@ class EconomyTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name)
+        self.root = Path(tmp.name).resolve(strict=True)
         self.vault = self.root / "知识库"
         self.vault.mkdir()
         self.db = self.root / "jobs.db"

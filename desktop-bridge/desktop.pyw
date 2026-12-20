@@ -721,11 +721,12 @@ def self_check(root, directory):
     code = draw_code(root, "local preview")
     code.destroy()
     with tempfile.TemporaryDirectory() as folder:
-        setup = Wizard(root, Path(folder), lambda _: None)
+        directory = Path(folder).resolve(strict=True)
+        setup = Wizard(root, directory, lambda _: None)
         try:
             setup.destination()
             return (Destination().settings("127.0.0.1", 8765)["delivery"] == "hold"
-                    and launch_state(Path(folder)) == "new")
+                    and launch_state(directory) == "new")
         finally:
             setup.close()
 
@@ -750,7 +751,9 @@ def loopback_check(root):
             conn.close()
 
     with tempfile.TemporaryDirectory() as folder:
-        directory = Path(folder)
+        # TEMP can be an 8.3 alias. Use the same canonical root as the real app
+        # before installing the probe, keeping all link checks in launch_state.
+        directory = Path(folder).resolve(strict=True)
         with Trial("127.0.0.1", port) as trial:
             link = trial.issue()
             draw_code(root, link).destroy()

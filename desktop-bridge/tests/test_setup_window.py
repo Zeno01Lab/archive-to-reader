@@ -31,7 +31,7 @@ class SetupWindowTests(unittest.TestCase):
         self.addCleanup(gc.collect)
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.path = Path(folder.name)
+        self.path = Path(folder.name).resolve(strict=True)
         try:
             import qrcode
             self.root = tk.Tk()
@@ -205,4 +205,30 @@ class SetupWindowTests(unittest.TestCase):
         self.wizard.close()
         gui = runpy.run_path(str(BASE / "desktop.pyw"))
         self.assertTrue(gui["loopback_check"](self.root))
+        self.assertEqual(list(self.path.iterdir()), [])
+
+    def test_loopback_accepts_an_alternate_temp_directory_spelling(self):
+        # Reproduce a noncanonical TEMP without requiring 8.3 names on this volume.
+        from contextlib import contextmanager
+        from unittest.mock import patch
+        self.wizard.close()
+        gui = runpy.run_path(str(BASE / "desktop.pyw"))
+        original = tempfile.TemporaryDirectory
+        first = True
+
+        @contextmanager
+        def alternate(*args, **kwargs):
+            nonlocal first
+            with original(*args, **kwargs) as folder:
+                if first:
+                    first = False
+                    child = Path(folder) / "alias"
+                    child.mkdir()
+                    yield str(child / "..")
+                else:
+                    yield folder
+
+        with patch.object(tempfile, "TemporaryDirectory", alternate):
+            self.assertTrue(gui["loopback_check"](self.root))
+        self.assertFalse(first)
         self.assertEqual(list(self.path.iterdir()), [])
