@@ -2,11 +2,35 @@
 
 *Archive to Reader*
 
-[简体中文 · 剪报夹](README.zh-CN.md)
+[简体中文 · 剪报夹](README.zh-CN.md) · **[复制中文配置提示词](README.zh-CN.md#让-codex-帮你配置)**
+
+**[v0.2.0-beta.2](CHANGELOG.md)** adds a Chinese first-run wizard to the Windows desktop bridge. The original reader and basic Android bridge remain available.
 
 Save the good things you find online, sort them into a library, and come back when you have time to read. Set aside 30 minutes for a reading queue, or file study plans, course materials, and resource lists for the next time you need them. Your archive is Markdown and the reader runs in your computer's browser.
 
-## Try it
+## Set up with Codex on Windows
+
+Paste this into a **local Codex chat that can run Windows commands**. You can start without a download. The chat uses your normal Codex allowance. The connection test and local inbox use no model. No phone app is required.
+
+```text
+Help me set up Clipping Cabinet on this Windows PC for phone capture with local storage only.
+Use a fresh source folder I provide, or get https://github.com/Zeno01Lab/archive-to-reader in a new, non-synced folder. Leave existing installations and private data alone.
+Check Python 3.12 and Tk. Ask before installing either. Review the setup scripts, run .\Setup.cmd in the project root and resolve errors until the local check passes and the wizard opens.
+Wait for me to confirm a trusted Wi-Fi network, scan the QR, send the test signal, compare both six-digit receipts and save local-only mode. Then help me verify the online indicator and held inbox and show me how to reopen the app.
+Never pair on my behalf, request or print secrets, QR codes or cookies, change firewall, startup or public access settings, or enable AI delivery. Report phone pairing as pending until I confirm it.
+```
+
+To run it yourself, open `.\Setup.cmd` in a fresh checkout with Python 3.12 and Tk. The script installs hash-checked QR dependencies in the project's `.venv` and runs a temporary local test before opening the wizard. Use `.\Setup.cmd --check-only` to prepare and test without opening it. If dependency download fails, rerun the same command. **The local test cannot verify your phone.** Use a trusted private network only. The phone connection uses plain HTTP.
+
+## Send a first clip from your phone
+
+If the wizard is open, continue below. The separate portable Windows desktop package starts with **ClippingCabinet.exe**. Source users run **Setup.cmd** once and **Start.cmd** on later visits.
+
+On a trusted private network, confirm the selected interface, scan the QR with your phone camera and send a test signal. Compare the six digits on both screens. Choose local storage to try collecting clips without a Codex account. Reopen the desktop app and start receiving whenever needed. Closing a wizard-managed window stops its receiver. Archive delivery, your own signed-in Codex executable, a fixed conversation and read-only browser review are separate choices. See the [desktop guide](desktop-bridge/README.md) and [privacy notes](desktop-bridge/SECURITY.md).
+
+HTTP carries plaintext content and credentials. Do not expose the port to the internet. Share only a pristine download. The portable package is desktop-only. The reader and developer utilities are in the source ZIP.
+
+## Try the reader from source
 
 Use Python 3.10 or later. From the project root, run the command below and open the [local reader](http://127.0.0.1:8772/).
 
@@ -35,6 +59,20 @@ python reader/server.py --vault ../my-vault --data-dir ../my-reader-state --port
 | Share, copy, or import manually | Send yourself text or a link from another app. On the computer, paste it into Codex or use the Python capture command below. The Python command works without Codex. |
 
 A bridge response of `202` means the computer received the submission. A status of `queued` means Codex acknowledged the queue request. To confirm that archiving finished, look for the Markdown file in the Codex thread output and in `workspace/vault/Inbox/`, then refresh the reader.
+
+## Optional desktop bridge
+
+Xiaohongshu routing is off by default. With `--thread-id` and `--xhs-chrome`, both desktop inboxes send matching links to your chosen Codex thread for read-only review in an authorized Chrome session. A queue receipt only confirms delivery. Check the indexed note and its reading scope in the desktop panel. If access is blocked, the thread should record the gap.
+
+For phone capture, hold and release, deduplication, batching and temporary Codex sessions, see the [desktop setup](desktop-bridge/README.md) and [phone guide](desktop-bridge/phone/README.md) in Chinese. This optional Windows component uses Python 3.12, a separate configuration, database and vault. You can keep using the original bridge independently. Do not copy its credentials or submit the same item to both inboxes.
+
+The new receiver binds to loopback by default. Read the [privacy notes](desktop-bridge/SECURITY.md) before enabling private LAN access. After the first successful archive, run the command below from the project root to open the new notes with the existing reader. Reading progress stays separate from the original library.
+
+```sh
+python reader/server.py --vault "desktop-bridge/知识库/00_收件箱/Codex" --data-dir workspace/.reader-desktop --port 8773
+```
+
+Open the [desktop library](http://127.0.0.1:8773/). Each card shows the archive note, source link and actual reading scope, with an optional companion idea. Partial reads carry the excerpt label. Web pairing supports one active device. The iPhone action and Android import template require local configuration and have not been validated on physical phones.
 
 ## Save an archive card
 

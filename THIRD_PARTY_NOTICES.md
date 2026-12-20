@@ -4,6 +4,10 @@
 
 The [root MIT license](LICENSE) covers the source code, documentation, configuration, and fictional examples written and released for this project. The respective rights holders license the third-party software, services, and content linked below.
 
+## Windows portable desktop build
+
+The source ZIP contains a build script, without bundled dependencies. The optional desktop ZIP includes CPython with Tcl/Tk, qrcode and the frozen runtime. See the licenses directory inside that ZIP for the exact build inventory and notices. The desktop ZIP excludes the HTTP Shortcuts templates, Codex, LocalSend and browser profiles.
+
 ## Phone share template
 
 [HTTP Shortcuts](https://github.com/Waboodoo/HTTP-Shortcuts) is developed by Roland Meyer and licensed under MIT. This project's [shortcuts.template.json](bridge/phone/shortcuts.template.json) uses its import fields and variable format to define two actions that send shared or clipboard text to the bridge.

@@ -16,7 +16,7 @@ from configure_local import android_import
 
 # All network addresses below are loopback or invented fixtures. Tests do not
 # connect anywhere except the ephemeral loopback listener.
-TOKEN = "test-only-pairing-token-" + "x" * 32
+TOKEN = "test-" + uuid.uuid4().hex
 THREAD = str(uuid.uuid4())
 
 
@@ -67,7 +67,7 @@ class BridgeTests(unittest.TestCase):
         self.assertIsNone(self.store.claim())
 
     def test_unicode_body_is_preserved_and_command_uses_argument_array(self):
-        text = "整理：芯片测试 https://example.com/?a=1&b=2\n`$() & literal"
+        text = "整理：植物观察 https://example.com/?a=1&b=2\n`$() & literal"
         code, job = self.request(text)
         self.assertEqual(code, 202)
         self.assertEqual(job["state"], "received")
@@ -102,6 +102,14 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(self.request(request_id="../../arbitrary")[0], 400)
         self.assertEqual(self.request("x" * (bridge.MAX_BODY + 1))[0], 413)
         self.assertIsNone(self.store.claim())
+
+    def test_oversize_receipt_reaches_the_sender_without_enqueuing(self):
+        for extra in (1, 1024, bridge.MAX_BODY):
+            for _ in range(6):
+                status, data = self.request("x" * (bridge.MAX_BODY + extra))
+                self.assertEqual((status, data), (413, {"error": "body_exceeds_64_kib"}))
+        self.assertIsNone(self.store.claim())
+        self.assertEqual(self.request("x" * bridge.MAX_BODY)[0], 202)
 
     def test_timeout_stays_uncertain_and_is_not_automatically_retried(self):
         def timeout(command, **kwargs):
@@ -160,12 +168,13 @@ class BridgeTests(unittest.TestCase):
 
     def test_android_import_contains_only_configured_endpoint_and_token(self):
         path = Path(self.tmp.name) / "fixture.zip"
-        android_import("10.55.44.3", 18765, TOKEN, path)
+        host = "10.55.44.3"
+        android_import(host, 18765, TOKEN, path)
         with zipfile.ZipFile(path) as archive:
             self.assertEqual(archive.namelist(), ["shortcuts.json"])
             block = json.loads(archive.read("shortcuts.json"))
         variables = {variable["key"]: variable for variable in block["variables"]}
-        self.assertEqual(variables["pb_endpoint"]["value"], "http://10.55.44.3:18765")
+        self.assertEqual(variables["pb_endpoint"]["value"], f"http://{host}:18765")
         self.assertEqual(variables["pb_token"]["value"], TOKEN)
         self.assertTrue(variables["pb_token"]["isExcludeValueFromExport"])
         self.assertEqual(len(block["categories"][0]["shortcuts"]), 2)

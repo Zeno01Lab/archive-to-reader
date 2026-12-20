@@ -1,0 +1,3 @@
+# Windows desktop pairing. Reviewed pure-Python wheels from PyPI.
+qrcode==8.3.1 --hash=sha256:2676ce398e63997f1b56398940dd7371188de4953c6443f42f4d039f17a0f905
+colorama==0.4.6 ; sys_platform == "win32" --hash=sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6

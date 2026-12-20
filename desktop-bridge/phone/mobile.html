@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f3f7f3">
+  <meta name="format-detection" content="telephone=no">
+  <title>剪报夹 · 手机收件</title>
+  <link rel="stylesheet" href="/mobile.css">
+  <script src="/mobile.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="currentColor"/>
+          <path d="M7 12a2 2 0 0 1 2-2h7l3 3h8a2 2 0 0 1 2 2v9a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z" fill="#a9e2c9"/>
+          <path d="M11 14h14v10H11z" fill="#fff"/>
+          <path d="M7 18h22v6a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z" fill="#79c8a6"/>
+          <path d="M15 22h6" stroke="#104f41" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <strong>剪报夹</strong>
+      </div>
+      <button id="check" class="badge" type="button" disabled aria-label="重新检查电脑连接">
+        <span id="connection" role="status">正在连接</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6v6h-6M20 12a8 8 0 1 0-2 6"/></svg>
+      </button>
+    </header>
+    <noscript>请启用 JavaScript 后重新扫码。</noscript>
+    <p id="warning" class="note" role="alert" hidden></p>
+    <p id="pairInfo" class="note" hidden>在电脑上打开配对二维码，用手机扫码并在常用浏览器中打开。二维码 5 分钟内有效，只能使用一次。重新配对后无法查看旧配对的暂存，原网页和快捷指令凭据也会失效。安卓 HTTP Shortcuts 不受影响。</p>
+    <section id="trial" class="compose" aria-labelledby="trialTitle" hidden>
+      <div class="trialMark" aria-hidden="true">
+        <svg viewBox="0 0 48 48"><rect x="4" y="14" width="14" height="25" rx="3"/>
+          <path d="M23 8h18a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H23m10 1v6m-6 0h12M10 35h2M13 22h18m-5-5 5 5-5 5"/></svg>
+      </div>
+      <h1 id="trialTitle">试试手机发，电脑收</h1>
+      <p id="trialHint">发送一条空白测试信号。无需粘贴链接，不会读取剪贴板或调用 Codex。</p>
+      <output id="trialCode" aria-label="测试回执" hidden></output>
+      <button type="button" class="send" id="testPhone" disabled>发送测试信号</button>
+      <p id="trialStatus" role="status">请让电脑上的剪报夹保持打开。</p>
+    </section>
+    <section id="compose" class="compose" aria-labelledby="heading">
+      <h1 id="heading">发给 Codex</h1>
+      <p id="intro">粘贴链接或文字，交给电脑处理。默认按批使用临时对话。若电脑已启用 Chrome 核读，小红书链接会交给配置的固定对话。</p>
+      <form id="composer" autocomplete="off">
+        <textarea id="text" rows="5" aria-label="待归档的链接或文字" placeholder="长按这里，粘贴分享内容…" spellcheck="false" autocorrect="off" autocapitalize="off" required></textarea>
+        <div class="bar">
+          <span id="count" aria-live="off">最多 64 KiB</span>
+          <button type="button" class="link" id="clear" disabled>清空</button>
+        </div>
+        <div class="row mode" id="modeRow">
+          <label for="archiveMode">本次处理</label>
+          <select id="archiveMode" aria-describedby="modeHelp" autocomplete="off">
+            <option value="">默认归档</option>
+            <option value="hold">仅暂存</option>
+            <option value="force">强制独立归档</option>
+          </select>
+        </div>
+        <small id="modeHelp" aria-live="polite"></small>
+        <button class="send" id="send" type="submit" disabled>
+          <span id="sendLabel">发送归档</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </button>
+        <p id="error" class="error" role="alert" hidden></p>
+      </form>
+      <section id="receipt" hidden aria-label="归档状态">
+        <div class="row">
+          <strong id="state" role="status"></strong>
+          <button type="button" id="refresh" class="link">查状态</button>
+        </div>
+        <p id="statusDetail"></p>
+        <code id="requestId"></code>
+        <button type="button" id="stopPolling" class="link" hidden>停止自动查询</button>
+      </section>
+      <details id="lookup" hidden>
+        <summary>按收件编号查询</summary>
+        <form id="lookupForm" autocomplete="off">
+          <p>可查本次配对的网页或快捷指令收件。收件后请保留编号，看到「已核实归档」再到电脑查看笔记。</p>
+          <input id="lookupId" aria-label="收件编号" placeholder="粘贴收件编号" spellcheck="false" autocorrect="off" autocapitalize="off" required>
+          <p id="lookupError" class="error" role="alert" hidden></p>
+          <button type="submit" id="lookupSubmit" class="link" disabled>查询归档状态</button>
+          <small>处理中每 20 秒查一次，最多 15 次。切到后台会停止查询，电脑继续处理。</small>
+        </form>
+      </details>
+      <details id="held" hidden>
+        <summary>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13 6 5h12l3 8v6H3zM3 13h5l2 3h4l2-3h5"/></svg>
+          暂存列表
+        </summary>
+        <div class="row">
+          <p id="heldStatus" role="status"></p>
+          <button id="reloadHeld" type="button" class="link">刷新列表</button>
+        </div>
+        <ul id="heldList"></ul>
+      </details>
+    </section>
+    <section id="guide" class="guide" aria-label="其他用法">
+      <details id="links">
+        <summary>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg>
+          如何只归档链接
+        </summary>
+        <div class="steps">
+          <p>在来源 App 点「分享 → 复制链接」，回到这个页面粘贴。只想保留网址时，先删掉分享文案，再点「发送归档」。</p>
+          <p>建议在 Safari 或常用浏览器里收藏本页。配对成功后可直接从书签回来，手机和电脑都要连着同一可信 Wi-Fi。</p>
+          <small>请先检查网址参数，不要发送登录链接、密码重置链接或包含访问凭据的内容。</small>
+        </div>
+      </details>
+      <details id="shortcut">
+        <summary>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-5 9 5-9 5zM3 14l9 5 9-5"/></svg>
+          设置 iPhone 分享菜单
+        </summary>
+        <div class="steps">
+          <p>本页不提供已签名的快捷指令下载。直接在 Safari 粘贴即可归档。要在分享菜单发送，请在配对后按以下步骤新建指令。</p>
+          <p>保留这个 Safari 页面，切到苹果自带的 Shortcuts。稍后回这里复制两次，先复制地址，再复制授权值。</p>
+          <ol>
+            <li>点 ＋，点名称 → Rename，命名为「发给 Codex」或 <b>Send to Codex</b>。点 ⓘ 进入 <b>Details</b>，开启 <b>Show in Share Sheet</b>。回到编辑页，在顶部 Receive 一行点输入类型，点 Clear，只勾选 <b>Text</b> 和 <b>URLs</b>。</li>
+            <li>在 If There’s No Input 旁点 <b>Continue → Ask For → Text</b>。这样小红书只有「复制链接」时，也能手动运行这条指令，粘贴后确认。</li>
+            <li>底部 Search Actions 搜索并添加 <b>Text</b>。点文本框，在键盘上方选蓝色变量 <b>Shortcut Input</b>。找不到就点 Select Variable，点顶部接收动作的输出。不要手打变量名。</li>
+            <li>添加 <b>URL</b> 操作，粘贴电脑收件地址。
+              <button type="button" id="copyUrl" class="copy">复制收件地址</button>
+              <input readonly id="endpoint" aria-label="收件地址">
+              <small id="urlStatus" role="status"></small>
+            </li>
+            <li>添加 <b>Get Contents of URL</b>，使用上一步的 URL。点小箭头，Method 选 <b>POST</b>。展开 Headers，点 Add New Header，键填 <b>Authorization</b>，值粘贴下方复制的整行，保留 Bearer 和空格。
+              <button type="button" id="copyAuth" class="copy" disabled>复制授权值</button>
+              <div id="reveal" hidden>
+                <textarea id="authValue" aria-label="授权值" rows="3" readonly spellcheck="false"></textarea>
+                <button type="button" id="hideAuth" class="link">隐藏授权值</button>
+              </div>
+              <small id="copyStatus" role="status"></small>
+              <small>授权值只给你自己的快捷指令使用。请勿分享配置或截图。重新配对后需替换旧授权值。</small>
+            </li>
+            <li>仍在 Get Contents of URL 内，把 <b>Request Body</b> 选为 <b>JSON</b>。点 Add New Field → Text。左侧键手填小写 <b>text</b>，右侧点 Select Variable，选前面 Text 动作下方的蓝色输出。不要选 URL，否则会把电脑地址当帖子发出去。</li>
+            <li>添加 <b>Show Content</b>（旧版叫 Show Result），选择上一步的输出 Contents of URL。看到 <b>accepted</b> 为 <b>true</b> 和编号，表示电脑已收件。复制 <b>id</b> 的值，回本页「按收件编号查询」查看归档进度。</li>
+          </ol>
+          <p>保存后，用一小段公开文字测试分享菜单。若 App 只能复制链接，手动运行指令并粘贴。遇到超时先在电脑端查收件，避免重复发送。</p>
+          <small>配置含私人授权值，设置完请用普通文字覆盖剪贴板。请勿分享已配置的指令、配置或截图。</small>
+          <details id="templateSetup">
+            <summary>已自行签名并安装空白模板？</summary>
+            <p>仅在你自行构建了 Send to Codex 时使用。把配置粘贴到该模板的首个 Text 动作或配置提示中。手动创建指令时不用复制这一项。</p>
+            <button id="copySetup" type="button" class="copy" disabled>复制模板配置</button>
+            <small id="setupStatus" role="status"></small>
+            <div id="setupReveal" hidden>
+              <textarea id="setupValue" aria-label="本机导入配置" rows="4" readonly spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
+              <button type="button" class="link" id="hideSetup">隐藏配置</button>
+            </div>
+          </details>
+        </div>
+      </details>
+      <details id="files">
+        <summary>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          用 LocalSend 互传文件
+        </summary>
+        <div class="steps">
+          <p>手机和电脑连接同一 Wi-Fi，两端打开 LocalSend。首次使用时允许访问本地网络。</p>
+          <p><b>手机发给电脑</b>　在「文件」或「照片」中选择内容，点「分享 → LocalSend」，核对电脑名称后发送，在电脑上确认接收。</p>
+          <p><b>电脑发给手机</b>　在电脑的 LocalSend 中添加文件，核对待发清单后选择手机。接收时保持手机端打开。</p>
+          <p><b>文件也要归档</b>　传输本身不会调用 Codex。电脑端需先配置原归档对话。点「选择文件归档」，选中已接收的 PDF、图片或文本，确认后才会发给 Codex。</p>
+          <a href="https://apps.apple.com/us/app/localsend/id1661733229" rel="noopener noreferrer" target="_blank">在 App Store 查看 LocalSend ↗</a>
+        </div>
+      </details>
+    </section>
+    <footer>
+      <p>仅在可信的家庭 Wi-Fi 下使用。此页通过明文 HTTP 传输文字和授权值，请勿在公共网络使用。</p>
+      <button type="button" class="link" id="forget" hidden>清除此浏览器的配对</button>
+    </footer>
+  </main>
+</body>
+</html>

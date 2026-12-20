@@ -1,0 +1,114 @@
+:root {
+  color-scheme: light;
+  --ink: #172e29;
+  --pine: #105c49;
+  --muted: #526860;
+  --edge: #d5e2db;
+  --wash: #e4f3eb;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: #f3f7f3;
+  -webkit-text-size-adjust: 100%;
+}
+* {box-sizing: border-box}
+[hidden] {display: none !important}
+body, h1, p {margin: 0}
+main {
+  max-width: 540px;
+  margin: auto;
+  padding: max(18px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(30px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+button, textarea, input {font: inherit; color: inherit; border: none; background: none}
+button, summary {cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent}
+button {min-height: 44px; padding: 0}
+button:disabled {cursor: default}
+button:not(:disabled):active, summary:active {opacity: .7}
+:focus-visible {outline: 3px solid #2c8e70; outline-offset: 3px}
+svg {width: 21px; height: 21px; flex-shrink: 0}
+svg:not(.mark) {fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round}
+header, .brand, .bar, .badge, .send, .row, summary {display: flex; align-items: center; gap: 9px}
+header, .bar, .row {justify-content: space-between}
+header {margin: 0 3px 16px}
+.brand {font-size: 19px; letter-spacing: .04em}
+.mark {width: 35px; height: 35px; color: var(--pine)}
+.badge {color: var(--muted); font-size: 13px; gap: 6px; font-weight: 500}
+.badge svg {width: 16px; height: 16px}
+.badge:disabled svg {display: none}
+.badge::before {content: ""; width: 7px; height: 7px; border-radius: 50%; background: #b1884b}
+.badge.online {color: var(--pine)}
+.badge.online::before {background: #188360; box-shadow: 0 0 0 3px #d8eee2; margin-right: 2px}
+h1 {font-size: 23px; line-height: 1.4; margin-bottom: 5px; letter-spacing: -.02em}
+p, small {font-size: 14px; line-height: 1.65; color: var(--muted); overflow-wrap: anywhere}
+.compose, .guide {background: #fff; border: 1px solid var(--edge); border-radius: 19px; box-shadow: 0 4px 11px #13362a04}
+#trial {text-align:center; padding:32px 20px 24px}
+.trialMark {display:grid; place-items:center; width:80px; height:80px; background:var(--wash); color:var(--pine); margin:0 auto 21px; border-radius:26px}
+.trialMark svg {width:51px; height:51px}
+#trialHint {margin:8px auto 0; max-width:21em}
+#trialCode {display:block; font:600 36px/1.2 ui-monospace,monospace; color:var(--pine); letter-spacing:.13em; margin:22px auto 8px}
+#trialStatus {margin-top:14px; font-size:13px}
+#testPhone {margin-top:24px; justify-content:center}
+.compose {padding: 20px}
+.guide {margin-top: 14px; padding: 0 18px}
+textarea, input {display: block; width: 100%; margin-top: 10px; background: #f6f9f7; padding: 10px; border-radius: 9px; line-height: 1.5; border: 1px solid var(--edge); font-size: 16px}
+textarea {resize: vertical}
+#text {margin-top: 16px; padding: 13px 14px; border-radius: 12px; line-height: 1.65; background: #fbfcfb}
+#text:focus {outline: none; border-color: #34846d; box-shadow: 0 0 0 3px var(--wash)}
+#text::placeholder {color: #64766e}
+.bar {font-size: 13px; color: var(--muted); margin: 0 1px 4px}
+.mode {font-size: 14px; font-weight: 600; flex-wrap: wrap}
+#archiveMode {
+  font: inherit; font-size: 16px; color: var(--pine); background: #f6f9f7; border: 1px solid var(--edge);
+  border-radius: 9px; min-height: 44px; max-width: 100%; padding: 5px 8px;
+}
+#modeHelp {margin: 7px 0 14px}
+.link, a {font-weight: 600; font-size: 14px; color: var(--pine)}
+.link:disabled {opacity: .52}
+.send {width: 100%; justify-content: center; color: white; background: var(--pine); border-radius: 12px; font-weight: 600; min-height: 50px}
+.send:disabled {background: #dbe8e1; color: var(--muted)}
+.note, .error {color: #834414; line-height: 1.6; font-size: 14px}
+.note {background: #fff4db; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px}
+.error {margin-top: 10px}
+#receipt {background: var(--wash); margin-top: 15px; padding: 3px 14px 13px; border-radius: 12px}
+#state {font-size: 15px}
+#refresh, #reloadHeld {flex-shrink: 0}
+#held {margin: 16px 0 -8px; border-top: 1px solid var(--edge)}
+#held > summary {min-height: 48px}
+#heldList {list-style: none; margin: 0; padding: 0}
+#heldList li {margin: 0; border-top: 1px solid var(--edge); padding: 12px 0}
+#heldList p {color: var(--ink); white-space: pre-wrap}
+#heldList .row {margin-top: 6px; flex-wrap: wrap}
+#heldList small {margin: 0}
+#heldList button {font-size: 14px; font-weight: 600; border-radius: 9px; padding: 0 12px; color: var(--pine); background: var(--wash)}
+#heldList button:disabled {opacity: .6}
+code {display: block; font: 12px ui-monospace, monospace; overflow-wrap: anywhere; line-height: 1.4; color: var(--muted); margin-top: 6px; -webkit-user-select: all; user-select: all}
+details + details {border-top: 1px solid #e3ece6}
+summary {list-style: none; min-height: 57px; font-size: 15px; font-weight: 600}
+summary::-webkit-details-marker {display: none}
+summary svg {color: var(--pine)}
+summary::after {content: ""; margin: 0 4px 3px auto; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); flex-shrink: 0}
+details[open] summary::after {transform: rotate(225deg); margin-top: 6px}
+.steps {padding: 0 0 18px; overflow-wrap: anywhere}
+.steps p + p, .steps a {display: block; margin-top: 12px}
+.steps b {color: var(--ink)}
+ol {padding-left: 1.35em; font-size: 15px; line-height: 1.7}
+li {margin: 11px 0}
+li::marker {font-weight: 600; color: var(--pine)}
+small {display: block; margin-top: 6px; font-size: 13px}
+.copy {font-size: 14px; font-weight: 600; color: var(--pine); background: var(--wash); display: block; width: 100%; margin-top: 8px; border-radius: 9px}
+.copy:disabled {opacity: .6}
+#setupStatus {color: var(--pine); font-weight: 600}
+#templateSetup {margin-top: 16px; border-top: 1px solid var(--edge)}
+#templateSetup summary {font-size: 14px; color: var(--muted); min-height: 42px}
+footer {padding: 16px 5px 0}
+footer p, footer .link {font-size: 13px; font-weight: 400}
+footer .link {text-decoration: underline; text-underline-offset: 3px}
+@media (max-width: 360px) {
+  .compose {padding: 15px}
+  .guide {padding: 0 13px}
+  .brand {font-size: 17px}
+  .badge {font-size: 12px}
+}
+@media (min-width: 600px) {
+  main {padding-top: 6vh}
+  .compose {padding: 24px}
+}

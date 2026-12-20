@@ -180,6 +180,9 @@ def make_catalog() -> dict:
         label_text = " ".join((meta.get("type", ""), meta.get("status", ""), entry["path"].name))
         source_gap = re.search(r"待补读|仅线索|只存链接", label_text) or re.search(r"原帖.{0,30}待补|原文.{0,30}待补|未取得.{0,20}(?:全文|正文|原文)|仅读到.{0,30}(?:标题|预览)|仅.{0,12}(?:标题|链接|预览)|跳转.{0,15}登录页", body[:1400])
         coverage = meta.get("source_coverage") or meta.get("coverage", "")
+        # Fixed-thread notes may carry only the archive's coverage field.
+        if coverage != "url-only" and (coverage == "partial" or meta.get("coverage") == "partial"):
+            coverage = "excerpt"
         if coverage in {"url-only", "excerpt"} or source_gap:
             readability = "仅保存链接" if coverage == "url-only" else "仅有节选或归档笔记"
         else:

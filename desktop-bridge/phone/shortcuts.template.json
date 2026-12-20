@@ -1,0 +1,114 @@
+{
+  "version": 92,
+  "compatibilityVersion": 90,
+  "title": "剪报夹",
+  "categories": [
+    {
+      "id": "3fe55bbc-8d4a-5ef7-908c-78eb4a69e7fd",
+      "name": "剪报夹",
+      "shortcuts": [
+        {
+          "id": "f0d50eec-7fce-5bc8-869d-4a7db8bf397b",
+          "name": "分享给 Codex",
+          "description": "把分享的文字或链接交给电脑处理。收件后可在电脑查看归档状态。",
+          "method": "POST",
+          "url": "{{febf7416-7c66-545b-89c5-1d4e3b44a3a8}}/inbox",
+          "requestBodyType": "custom_text",
+          "contentType": "text/plain; charset=utf-8",
+          "bodyContent": "{{c166cfc4-53d7-5cbc-81d7-e0ef291a01e4}}",
+          "timeout": 15000,
+          "waitForInternet": false,
+          "followRedirects": false,
+          "acceptCookies": false,
+          "launcherShortcut": true,
+          "headers": [
+            {
+              "key": "Authorization",
+              "value": "Bearer {{6cb9c5c1-ca90-526b-b6d3-e1ef887d6d7b}}"
+            },
+            {
+              "key": "X-Request-ID",
+              "value": "{{ebe31952-b893-5e85-88d6-6bf77ff46b40}}"
+            }
+          ],
+          "responseHandling": {
+            "uiType": "window",
+            "successOutput": "response",
+            "failureOutput": "detailed",
+            "includeMetaInfo": false,
+            "monospace": false
+          }
+        },
+        {
+          "id": "cf3c01a0-cc6c-5085-89b6-849825767a59",
+          "name": "复制后发给 Codex",
+          "description": "读取当前剪贴板的全部文字并发送。请先确认没有私密内容。",
+          "method": "POST",
+          "url": "{{febf7416-7c66-545b-89c5-1d4e3b44a3a8}}/inbox",
+          "requestBodyType": "custom_text",
+          "contentType": "text/plain; charset=utf-8",
+          "bodyContent": "{{f4a9c96e-f87e-5202-a6f8-3ca0d5dd5398}}",
+          "timeout": 15000,
+          "waitForInternet": false,
+          "followRedirects": false,
+          "acceptCookies": false,
+          "launcherShortcut": true,
+          "headers": [
+            {
+              "key": "Authorization",
+              "value": "Bearer {{6cb9c5c1-ca90-526b-b6d3-e1ef887d6d7b}}"
+            },
+            {
+              "key": "X-Request-ID",
+              "value": "{{ebe31952-b893-5e85-88d6-6bf77ff46b40}}"
+            }
+          ],
+          "responseHandling": {
+            "uiType": "window",
+            "successOutput": "response",
+            "failureOutput": "detailed",
+            "includeMetaInfo": false,
+            "monospace": false
+          }
+        }
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "id": "febf7416-7c66-545b-89c5-1d4e3b44a3a8",
+      "key": "pb_endpoint",
+      "type": "constant",
+      "value": ""
+    },
+    {
+      "id": "6cb9c5c1-ca90-526b-b6d3-e1ef887d6d7b",
+      "key": "pb_token",
+      "type": "constant",
+      "value": "",
+      "isSecret": true,
+      "isExcludeValueFromExport": true
+    },
+    {
+      "id": "ebe31952-b893-5e85-88d6-6bf77ff46b40",
+      "key": "pb_request_id",
+      "type": "uuid"
+    },
+    {
+      "id": "c166cfc4-53d7-5cbc-81d7-e0ef291a01e4",
+      "key": "pb_share_text",
+      "type": "text",
+      "title": "粘贴帖子分享文字",
+      "message": "未通过分享进入时，可在这里粘贴。",
+      "isShareText": true,
+      "isShareTitle": false,
+      "isMultiline": true,
+      "rememberValue": false
+    },
+    {
+      "id": "f4a9c96e-f87e-5202-a6f8-3ca0d5dd5398",
+      "key": "pb_clipboard",
+      "type": "clipboard"
+    }
+  ]
+}

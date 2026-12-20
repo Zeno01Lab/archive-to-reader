@@ -284,6 +284,21 @@ class Handler(BaseHTTPRequestHandler):
             return
         if length > MAX_BODY:
             self.respond(413, {"error": "body_exceeds_64_kib"})
+            # Windows can reset a connection with unread data before the
+            # client sees the rejection. Discard only a bounded in-flight body,
+            # after replying. Never wait for an arbitrary Content-Length.
+            remaining = min(length, MAX_BODY * 2)
+            deadline = time.monotonic() + 0.25
+            with contextlib.suppress(OSError):
+                while remaining > 0:
+                    budget = deadline - time.monotonic()
+                    if budget <= 0:
+                        break
+                    self.connection.settimeout(budget)
+                    chunk = self.rfile.read1(min(8192, remaining))
+                    if not chunk:
+                        break
+                    remaining -= len(chunk)
             return
         try:
             raw = self.rfile.read(length)

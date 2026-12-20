@@ -4,6 +4,10 @@
 
 [根目录 MIT 许可证](LICENSE)适用于本项目编写并发布的源码、文档、配置和虚构示例。链接所指的第三方软件、服务和内容由各自的权利人授权。本页记录公开源码包使用的接口、外部工具和设计参考。
 
+## Windows 桌面便携版
+
+源码包包含构建脚本，不包含已安装的依赖。另行构建的桌面便携包内有 CPython、Tcl/Tk、qrcode 和打包运行环境，具体版本与声明见便携包内的 licenses 目录。桌面便携包不附带 HTTP Shortcuts 模板、Codex、LocalSend 或浏览器资料。
+
 ## 手机分享模板
 
 [HTTP Shortcuts](https://github.com/Waboodoo/HTTP-Shortcuts) 由 Roland Meyer 开发，采用 MIT 许可证。随包的 [shortcuts.template.json](bridge/phone/shortcuts.template.json) 是本项目编写的导入配置，使用 HTTP Shortcuts 的字段和变量格式，定义两个将分享文字或剪贴板文字发送到桥接器的操作。

@@ -16,3 +16,21 @@
 *.zip
 state.json
 *.py[cod]
+# Device exports, credentials and application state. Ship only blank templates.
+*.shortcut
+*.mobileconfig
+*.plist
+*.pfx
+*.p8
+*.p12
+*.cer
+*.pem
+*.key
+*.jsonl
+*.db-*
+*.config.local
+**/bridge-token.txt
+**/pairing*.txt
+**/setup*.png
+**/node_modules/
+**/.venv/

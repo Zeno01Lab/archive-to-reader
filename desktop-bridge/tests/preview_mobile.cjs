@@ -1,0 +1,80 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const { chromium } = require("playwright");
+const test = JSON.parse(fs.readFileSync(0, "utf8"));
+const url = "http://127.0.0.1:" + test.port + "/mobile";
+(async () => {
+  const executablePath = [process.env.CHROME_PATH, chromium.executablePath(),
+    process.env.ProgramFiles && process.env.ProgramFiles + "/Google/Chrome/Application/chrome.exe"].find(p => p && fs.existsSync(p));
+  const browser = await chromium.launch({executablePath, headless:true});
+  try {
+    const page = await browser.newPage({viewport:{width:390,height:844}, isMobile:true, hasTouch:true});
+    page.setDefaultTimeout(6000);
+    const errors = [];
+    page.on("pageerror", e => errors.push(e.name));
+    page.on("response", r => { if(r.status() >= 400) console.log(r.status(),new URL(r.url()).pathname); });
+    await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", {value:undefined}));
+    await page.goto(url + "#links");
+    await page.waitForSelector("#links[open] .steps");
+    assert.equal(page.url(), url);
+    assert.equal(await page.isVisible("#pairInfo"), true);
+    assert.equal(await page.isEnabled("#copySetup"), false);
+    assert.equal(await page.isEnabled("#copyAuth"), false);
+    assert.equal(await page.locator("a[download]").count(), 0);
+    console.log("PASS: unpaired browser, public instructions, no shortcut downloads");
+    await page.goto("about:blank");
+    await page.goto(url + "#pair=" + test.code);
+    await page.getByText("电脑已连接", {exact:true}).waitFor();
+    assert.equal(page.url(),url);
+    for (const hash of ["#links", "#xhs"]) {
+      await page.goto("about:blank");
+      await page.goto(url + hash);
+      await page.getByText("电脑已连接",{exact:true}).waitFor();
+      await page.waitForSelector("#links[open] .steps");
+      await page.setViewportSize({width:320,height:640});
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    await page.goto("about:blank");
+    await page.goto(url + "#install");
+    await page.waitForSelector("#shortcut[open] #copyAuth");
+    await page.getByText("电脑已连接",{exact:true}).waitFor();
+    await page.evaluate(() => {document.execCommand = () => false;});
+    assert.equal(await page.inputValue("#endpoint"),url + "/inbox");
+    await page.click("#copyAuth");
+    const auth = await page.inputValue("#authValue");
+    assert.match(auth,/^Bearer [A-Za-z0-9_-]{43}$/);
+    await page.click("#templateSetup > summary");
+    await page.click("#copySetup");
+    const setup = JSON.parse(await page.inputValue("#setupValue"));
+    assert.equal(setup.endpoint, url + "/inbox");
+    assert.equal(setup.authorization,auth);
+    assert.equal(Object.keys(setup).length,2);
+    assert.equal(await page.inputValue("#authValue"), "");
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.click("#shortcut > summary");
+    await page.waitForFunction(() => !document.querySelector("#setupValue").value);
+    await page.click("#files summary");
+    await page.setViewportSize({width:320,height:640});
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.fill("#text","示例 https://example.org/?a=1&b=2\n剪报测试");
+    let sent = [];
+    await page.route("**/mobile/inbox",async r => {
+      sent.push(r.request().headers()["x-request-id"]);
+      const response = await r.fetch();
+      if(sent.length === 1) return r.abort();
+      assert.equal(response.status(),200);
+      return r.fulfill({response});
+    });
+    await page.click("#send");
+    await page.getByText("暂未确认收件",{exact:true}).waitFor();
+    await page.click("#send");
+    await page.getByText("模拟收件",{exact:true}).waitFor();
+    assert.equal(sent.length,2);
+    assert.equal(sent[0],sent[1]);
+    await page.click("#refresh");
+    await page.waitForSelector("#refresh:enabled");
+    assert.equal(await page.inputValue("#text"),"");
+    assert.deepEqual(errors,[]);
+    console.log("PASS: QR exchange, reload, mobile widths, offline copy fallback, lost receipt, retry, status");
+  } finally { await browser.close(); }
+})().catch(e => {console.error(e.name, e.message.split("\n")[0].replace(/#pair=.*/,""));process.exitCode = 1;});

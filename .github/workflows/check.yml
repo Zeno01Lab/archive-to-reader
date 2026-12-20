@@ -38,13 +38,55 @@ jobs:
       - name: Check demo catalog
         run: python -B reader/server.py --demo --catalog-stats
       - name: Check browser JavaScript
-        run: node --check reader/app.js
+        shell: bash
+        run: |
+          node --check reader/app.js
+          node --check desktop-bridge/phone/mobile.js
       - name: Check Windows launch scripts
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          Get-ChildItem -LiteralPath scripts -Filter '*.ps1' | ForEach-Object {
+          Get-ChildItem -LiteralPath scripts,desktop-bridge -Filter '*.ps1' | ForEach-Object {
             $parserErrors = $null
             [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$parserErrors)
             if ($parserErrors) { throw ($parserErrors -join [Environment]::NewLine) }
           }
+      - name: Use the supported desktop Python
+        if: runner.os == 'Windows' && matrix.python == '3.13'
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Test the Windows bridge and phone UI from a clean ZIP
+        if: runner.os == 'Windows' && matrix.python == '3.13'
+        shell: pwsh
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+          NO_PROXY: localhost,127.0.0.1,::1
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $stage = Join-Path $env:RUNNER_TEMP 'cabinet-check'
+          New-Item -ItemType Directory -Path $stage | Out-Null
+          $bundle = Join-Path $stage 'review.zip'
+          python scripts/build-release.py $bundle
+          python -m zipfile -e $bundle $stage
+          $tree = Join-Path $stage 'archive-to-reader'
+          $tools = Join-Path $stage 'browser-test'
+          npm install --prefix $tools --ignore-scripts --no-audit --no-fund --no-save playwright@1.62.1
+          $env:NODE_PATH = Join-Path $tools 'node_modules'
+          node (Join-Path $env:NODE_PATH 'playwright/cli.js') install chromium
+          Set-Location -LiteralPath $tree
+          .\Setup.cmd --check-only
+          .\Setup.cmd --check-only
+          if ((Test-Path 'desktop-bridge/.private') -or (Test-Path 'desktop-bridge/知识库')) {
+            throw 'Setup check created user data'
+          }
+          Set-Location -LiteralPath (Join-Path $tree 'desktop-bridge')
+          python -m pip install -r requirements.txt
+          python -c "import sys,unittest as u; r=u.TextTestRunner(verbosity=2).run(u.defaultTestLoader.discover('tests')); sys.exit(not r.wasSuccessful() or bool(r.skipped) or not r.testsRun)"
+          python tests/preview_mobile.py
+          $rebuilt = Join-Path $stage 'rebuilt.zip'
+          python ../scripts/build-release.py $rebuilt
+          if ((Get-FileHash $bundle).Hash -ne (Get-FileHash $rebuilt).Hash) { throw 'Rebuild differs' }
